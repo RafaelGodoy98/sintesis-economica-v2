@@ -3,6 +3,7 @@ config {
   schema: "marts",
   description: "Estado de actualización por fuente (como verificar.py de V1): informa, no detiene. data_status: ¿llegó el dato que el calendario anunciaba? calendar_status: ¿el calendario cubre el año en curso?",
   columns: {
+    source_id: "Fuente vigilada (p. ej. bcentral_imacec): una fila por fuente con ficha en dim_series.",
     as_of_date: "Fecha de referencia: hoy en Santiago, o la variable as_of_date para simular otra fecha.",
     expected_period: "Período que ya debería estar: el de la última publicación con release_date + 1 día <= as_of_date.",
     last_period: "Último período disponible en staging.",

@@ -3,6 +3,7 @@ config {
   schema: "stg",
   description: "Una cifra vigente por serie y período del Banco Central: las filas del archivo más reciente de cada serie (decisión 1 de la 2.3).",
   columns: {
+    source_id: "Fuente de la cifra (p. ej. bcentral_imacec); ver sources.yaml.",
     series_id: "Serie (ver marts.dim_series).",
     period: "Período de la cifra: el día (UF) o el primer día del mes (IMACEC).",
     value: "Valor exacto, tal como lo publicó el Banco Central (BIGNUMERIC).",
