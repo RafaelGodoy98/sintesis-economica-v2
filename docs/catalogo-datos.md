@@ -50,14 +50,9 @@ flowchart LR
   classDef table fill:#e9f6ec,stroke:#3c9a52
 ```
 
-## Pendientes de documentar (6)
+## Pendientes de documentar (0)
 
-- `marts.dim_series.series_id`
-- `marts.dim_series.source_id`
-- `marts.dim_series.name`
-- `marts.dim_series.unit`
-- `marts.dim_series.frequency`
-- `marts.dim_series.seasonally_adjusted`
+Nada pendiente.
 
 ## raw — tal como llegó (lo carga Python)
 
@@ -175,7 +170,7 @@ Calendario oficial con reference_period convertido a fecha (primer día del mes)
 |---|---|---|
 | `source_id` | STRING | Identificador de la fuente de descarga, ej: bcentral_imacec |
 | `reference_period` | DATE | Período para el que se informa la serie, en formato fecha |
-| `release_date` | DATE | Fecha en la que se preve la publicación de la serie |
+| `release_date` | DATE | Fecha en la que se prevé la publicación de la serie |
 | `notes` | STRING | Comentarios de la serie, escritas a mano por el usuario |
 
 ## marts — lo que usa el boletín
@@ -195,12 +190,12 @@ Ficha de cada serie: nombre, unidad, frecuencia y si está desestacionalizada (e
 
 | Columna | Tipo | Descripción |
 |---|---|---|
-| `series_id` | STRING | **Sin descripción.** |
-| `source_id` | STRING | **Sin descripción.** |
-| `name` | STRING | **Sin descripción.** |
-| `unit` | STRING | **Sin descripción.** |
-| `frequency` | STRING | **Sin descripción.** |
-| `seasonally_adjusted` | BOOL | **Sin descripción.** |
+| `series_id` | STRING | Identificador único de la serie (una fila por serie). Ej: imacec_mineria. |
+| `source_id` | STRING | Identifica la descarga de la que viene la serie; varias series pueden compartirla. Ej: bcentral_imacec trae las 10 series del IMACEC. |
+| `name` | STRING | Identifica en texto descriptivo el nombre de la serie. Ej: IMACEC desestacionalizado. |
+| `unit` | STRING | Describe la unidad de la serie. Ej: pesos \| índice 2018=100. |
+| `frequency` | STRING | Frecuencia de los datos de la serie: daily (diaria) o monthly (mensual). |
+| `seasonally_adjusted` | BOOL | Adopta valor true si la serie se ajusta estacionalmente, como 'imacec_total_desest'. |
 
 ### `marts.fct_observations_monthly`
 
