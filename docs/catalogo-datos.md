@@ -173,7 +173,7 @@ Calendario oficial con reference_period convertido a fecha (primer día del mes)
 | `source_id` | STRING | Identificador de la fuente de descarga, ej: bcentral_imacec |
 | `reference_period` | DATE | Período para el que se informa la serie, en formato fecha |
 | `release_date` | DATE | Fecha en la que se prevé la publicación de la serie |
-| `notes` | STRING | Comentarios de la serie, escritas a mano por el usuario |
+| `notes` | STRING | Comentarios de la serie, escritos a mano por el usuario. |
 
 ## marts — lo que usa el boletín
 
