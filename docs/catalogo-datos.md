@@ -15,8 +15,10 @@ flowchart LR
     reference__plausibility_ranges[("plausibility_ranges")]:::declaration
     reference__release_calendar[("release_calendar")]:::declaration
     reference__series[("series")]:::declaration
+    reference__validation_kpi[("validation_kpi")]:::declaration
   end
   subgraph stg["stg — limpio y vigente"]
+    stg__stg_bcentral__observation_editions["stg_bcentral__observation_editions"]:::view
     stg__stg_bcentral__observations["stg_bcentral__observations"]:::view
     stg__stg_reference__release_calendar["stg_reference__release_calendar"]:::view
   end
@@ -32,7 +34,7 @@ flowchart LR
   reference__series --> marts__dim_series
   raw__observations --> marts__edition_size_status
   marts__dim_series --> marts__fct_observations_monthly
-  stg__stg_bcentral__observations --> marts__fct_observations_monthly
+  stg__stg_bcentral__observation_editions --> marts__fct_observations_monthly
   marts__dim_series --> marts__freshness_status
   stg__stg_bcentral__observations --> marts__freshness_status
   stg__stg_reference__release_calendar --> marts__freshness_status
@@ -45,7 +47,8 @@ flowchart LR
   marts__fct_observations_monthly --> marts__plausibility_status
   reference__plausibility_ranges --> marts__plausibility_status
   stg__stg_bcentral__observations --> marts__plausibility_status
-  raw__observations --> stg__stg_bcentral__observations
+  raw__observations --> stg__stg_bcentral__observation_editions
+  stg__stg_bcentral__observation_editions --> stg__stg_bcentral__observations
   reference__release_calendar --> stg__stg_reference__release_calendar
   classDef declaration fill:#eeeeee,stroke:#888888
   classDef view fill:#e8f1fb,stroke:#3b78c3
@@ -65,7 +68,7 @@ Nada pendiente.
 Observaciones tal como llegaron, todas las ediciones (vintages). La carga warehouse.py (make load).
 
 - **Se construye con:** —
-- **La usan:** `marts.edition_size_status`, `stg.stg_bcentral__observations`
+- **La usan:** `marts.edition_size_status`, `stg.stg_bcentral__observation_editions`
 - **Reglas (assertions):**
   - `assert_one_edition_per_series_per_day`: Datos rotos (detiene la corrida): dos archivos distintos de una serie con la misma ingest_date harían ambigua la edición vigente (solo se guarda la fecha). Devuelve los casos.
 
@@ -132,7 +135,47 @@ Ficha de cada serie, mantenida a mano en reference/series.csv y cargada por make
 | `frequency` | STRING | monthly o daily. |
 | `seasonally_adjusted` | BOOL | true si la serie está desestacionalizada. |
 
+### `reference.validation_kpi`
+
+*declaration* · `transform/definitions/sources/reference_validation_kpi.sqlx`
+
+Cifras publicadas (V1, notas de prensa) que mart_kpi_edition debe reproducir en su fecha de corte; mantenidas a mano en reference/validation_kpi.csv (make load).
+
+- **Se construye con:** —
+- **La usan:** —
+- **Reglas (assertions):**
+  - `assert_kpi_matches_validation`: Validación cruzada (detiene la corrida): con una fecha de corte que tiene cifras publicadas en reference.validation_kpi, mart_kpi_edition debe reproducirlas. Con otras fechas no hay nada que comparar. Devuelve las diferencias.
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `as_of_date` | DATE | Fecha de corte de la edición publicada (p. ej. 2026-11-20). |
+| `series_id` | STRING | Serie (p. ej. imacec_total). |
+| `measure` | STRING | var_12m o var_month, como en mart_kpi_edition. |
+| `expected_rounded` | NUMERIC | Cifra publicada, en % con 1 decimal (p. ej. 0.2). |
+| `source` | STRING | Dónde se publicó la cifra (edición de V1, nota de prensa). |
+
 ## stg — limpio y vigente
+
+### `stg.stg_bcentral__observation_editions`
+
+*view* · `transform/definitions/staging/stg_bcentral__observation_editions.sqlx`
+
+Todas las ediciones (descargas) de las cifras del Banco Central: una fila por serie, período y descarga. Base de la versión vigente (stg_bcentral__observations) y de la fecha de corte con vintage en marts (2.7).
+
+- **Se construye con:** `raw.observations`
+- **La usan:** `marts.fct_observations_monthly`, `stg.stg_bcentral__observations`
+- **Reglas (assertions):**
+  - `stg_stg_bcentral__observation_editions_assertions_rowConditions`
+  - `stg_stg_bcentral__observation_editions_assertions_uniqueKey_0`
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `source_id` | STRING | Fuente de la cifra (p. ej. bcentral_imacec); ver sources.yaml. |
+| `series_id` | STRING | Serie (ver marts.dim_series). |
+| `period` | DATE | Período de la cifra: el día (UF) o el primer día del mes (IMACEC). |
+| `value` | BIGNUMERIC | Valor exacto, tal como lo publicó el Banco Central en esa descarga (BIGNUMERIC). |
+| `ingest_date` | DATE | Edición: fecha en que se descargó el archivo. |
+| `file_sha256` | STRING | Huella del archivo raw de origen (trazabilidad). |
 
 ### `stg.stg_bcentral__observations`
 
@@ -140,8 +183,8 @@ Ficha de cada serie, mantenida a mano en reference/series.csv y cargada por make
 
 Una cifra vigente por serie y período del Banco Central: las filas del archivo más reciente de cada serie (decisión 1 de la 2.3).
 
-- **Se construye con:** `raw.observations`
-- **La usan:** `marts.fct_observations_monthly`, `marts.freshness_status`, `marts.mart_uf_daily`, `marts.plausibility_status`
+- **Se construye con:** `stg.stg_bcentral__observation_editions`
+- **La usan:** `marts.freshness_status`, `marts.mart_uf_daily`, `marts.plausibility_status`
 - **Reglas (assertions):**
   - `assert_series_have_dim`: Datos rotos (detiene la corrida): una serie con datos en staging pero sin ficha en dim_series. Devuelve las series huérfanas.
   - `stg_stg_bcentral__observations_assertions_rowConditions`
@@ -220,9 +263,9 @@ Aviso por serie: compara las filas de la descarga más reciente con las de la an
 
 *view* · `transform/definitions/marts/fct_observations_monthly.sqlx`
 
-Series mensuales con su variación mensual y en 12 meses, calculadas desde el índice (V1 las copiaba ya publicadas). Sin redondear: el redondeo va solo donde se muestra (mart_kpi_edition). Toda la historia: la fecha de corte se aplica en mart_kpi_edition.
+Series mensuales con su variación mensual y en 12 meses, calculadas desde el índice (V1 las copiaba ya publicadas). Cifras tal como se conocían a la fecha de corte: por serie, la última descarga hasta esa fecha (vintage, 2.7); hoy, la vigente. Sin redondear: el redondeo va solo donde se muestra (mart_kpi_edition).
 
-- **Se construye con:** `marts.dim_series`, `stg.stg_bcentral__observations`
+- **Se construye con:** `marts.dim_series`, `stg.stg_bcentral__observation_editions`
 - **La usan:** `marts.mart_kpi_edition`, `marts.plausibility_status`
 - **Reglas (assertions):**
   - `marts_fct_observations_monthly_assertions_rowConditions`
@@ -233,6 +276,7 @@ Series mensuales con su variación mensual y en 12 meses, calculadas desde el í
 | `series_id` | STRING | Serie (ver marts.dim_series). |
 | `period` | DATE | Primer día del mes. |
 | `value` | BIGNUMERIC | Índice tal como lo publicó la fuente (BIGNUMERIC). |
+| `ingest_date` | DATE | Edición usada: la última descarga de la serie hasta la fecha de corte. |
 | `var_month_pct` | BIGNUMERIC | Variación respecto del mes anterior, en %. NULL si falta el mes anterior. |
 | `var_12m_pct` | BIGNUMERIC | Variación respecto del mismo mes del año anterior, en %. NULL si falta ese mes. |
 
@@ -264,6 +308,7 @@ KPI de la edición del boletín a la fecha de corte (los de V1 para el IMACEC). 
 - **Se construye con:** `marts.dim_series`, `marts.fct_observations_monthly`, `marts.freshness_status`
 - **La usan:** —
 - **Reglas (assertions):**
+  - `assert_kpi_matches_validation`: Validación cruzada (detiene la corrida): con una fecha de corte que tiene cifras publicadas en reference.validation_kpi, mart_kpi_edition debe reproducirlas. Con otras fechas no hay nada que comparar. Devuelve las diferencias.
   - `marts_mart_kpi_edition_assertions_rowConditions`
   - `marts_mart_kpi_edition_assertions_uniqueKey_0`
 
