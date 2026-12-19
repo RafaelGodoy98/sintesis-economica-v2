@@ -22,6 +22,7 @@ flowchart LR
   end
   subgraph marts["marts — lo que usa el boletín"]
     marts__dim_series["dim_series"]:::table
+    marts__edition_size_status["edition_size_status"]:::view
     marts__fct_observations_monthly["fct_observations_monthly"]:::view
     marts__freshness_status["freshness_status"]:::view
     marts__mart_kpi_edition["mart_kpi_edition"]:::view
@@ -29,6 +30,7 @@ flowchart LR
     marts__plausibility_status["plausibility_status"]:::view
   end
   reference__series --> marts__dim_series
+  raw__observations --> marts__edition_size_status
   marts__dim_series --> marts__fct_observations_monthly
   stg__stg_bcentral__observations --> marts__fct_observations_monthly
   marts__dim_series --> marts__freshness_status
@@ -63,7 +65,7 @@ Nada pendiente.
 Observaciones tal como llegaron, todas las ediciones (vintages). La carga warehouse.py (make load).
 
 - **Se construye con:** —
-- **La usan:** `stg.stg_bcentral__observations`
+- **La usan:** `marts.edition_size_status`, `stg.stg_bcentral__observations`
 - **Reglas (assertions):**
   - `assert_one_edition_per_series_per_day`: Datos rotos (detiene la corrida): dos archivos distintos de una serie con la misma ingest_date harían ambigua la edición vigente (solo se guarda la fecha). Devuelve los casos.
 
@@ -196,6 +198,23 @@ Ficha de cada serie: nombre, unidad, frecuencia y si está desestacionalizada (e
 | `unit` | STRING | Describe la unidad de la serie. Ej: pesos \| índice 2018=100. |
 | `frequency` | STRING | Frecuencia de los datos de la serie: daily (diaria) o monthly (mensual). |
 | `seasonally_adjusted` | BOOL | Adopta valor true si la serie se ajusta estacionalmente, como 'imacec_total_desest'. |
+
+### `marts.edition_size_status`
+
+*view* · `transform/definitions/marts/edition_size_status.sqlx`
+
+Aviso por serie: compara las filas de la descarga más reciente con las de la anterior. Informa, no detiene la corrida.
+
+- **Se construye con:** `raw.observations`
+- **La usan:** —
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `series_id` | STRING | Serie (ver marts.dim_series). |
+| `ingest_date` | DATE | Fecha en que se descargó el archivo más reciente de la serie (su edición vigente, la que usa stg). |
+| `row_count` | INT64 | Filas de la descarga más reciente. |
+| `previous_row_count` | INT64 | Filas de la descarga anterior. NULL si es la primera. |
+| `status` | STRING | OK: igual o más filas que la anterior. ENCOGIDA: menos filas (revisar la fuente). PRIMERA_DESCARGA: no hay anterior con qué comparar. |
 
 ### `marts.fct_observations_monthly`
 

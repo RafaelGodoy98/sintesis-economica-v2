@@ -249,6 +249,9 @@ a la service account `sa-dataform`.
 - `workflow.yaml`: ingest → invocación de Dataform; manejo de error con log `severity=ERROR`.
 - Cloud Scheduler con zona horaria `America/Santiago`.
 - Alerta en Cloud Monitoring: política basada en logs de error del workflow/jobs → email.
+- Alertas sobre las vistas de control (`freshness_status`, `plausibility_status`, `edition_size_status`): al final de
+  cada corrida, el workflow las lee y un estado distinto de `OK` genera aviso, sin detener la corrida (decisión de la
+  2.6). Interés prioritario de Rafael: que cada alerta diga qué hacer, no solo que algo pasó.
 - Riesgo a vigilar: algunos sitios del Estado bloquean IPs de nubes públicas. Si el INE bloquea Cloud Run, documentarlo en un ADR y evaluar alternativas legítimas (contactar a la fuente, frecuencia menor) antes que evasión.
 - **Listo cuando:** el pipeline corre solo una vez programado, y un fallo provocado a propósito genera un correo.
 
