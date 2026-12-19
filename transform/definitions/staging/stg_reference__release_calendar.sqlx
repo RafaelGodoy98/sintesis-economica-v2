@@ -6,8 +6,8 @@ config {
     source_id: "Identificador de la fuente de descarga, ej: bcentral_imacec",
     reference_period: "Período para el que se informa la serie, en formato fecha",
     release_date: "Fecha en la que se prevé la publicación de la serie",
-    notes: "Comentarios de la serie, escritas a mano por el usuario"
-    },
+    notes: "Comentarios de la serie, escritos a mano por el usuario."
+  },
   assertions: {
     uniqueKey: ["source_id", "reference_period"],
     nonNull: ["source_id", "reference_period", "release_date"]

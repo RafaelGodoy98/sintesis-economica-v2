@@ -198,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     columns = json.loads(args.columns.read_text(encoding="utf-8")) if args.columns else None
     tables = load_catalog(compiled, columns)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(render(tables), encoding="utf-8")
     missing = missing_descriptions(tables)
     print(f"Escrito: {args.output} ({len(tables)} tablas, {len(missing)} descripciones pendientes)")

@@ -94,6 +94,18 @@ def test_strict_mode_fails_when_something_is_undocumented(tmp_path: Path) -> Non
     assert "Pendientes de documentar (1)" in output.read_text(encoding="utf-8")
 
 
+def test_catalog_works_with_relative_paths_like_make_docs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # make docs pasa rutas relativas (./data/catalog); la lección de la 1.4 fue probar también ese caso.
+    monkeypatch.chdir(tmp_path)
+    Path("compiled.json").write_text(json.dumps(COMPILED))
+    Path("columns.json").write_text(json.dumps(COLUMNS))
+    args = ["--compiled", "compiled.json", "--columns", "columns.json", "--output", "docs/catalogo.md"]
+    assert data_catalog.main(args) == 0
+    assert "flowchart" in Path("docs/catalogo.md").read_text()
+
+
 def test_catalog_refuses_a_broken_compilation(tmp_path: Path) -> None:
     compiled, output = tmp_path / "c.json", tmp_path / "catalogo.md"
     compiled.write_text(json.dumps({**COMPILED, "graphErrors": {"compilationErrors": [{"message": "x"}]}}))
