@@ -3,6 +3,7 @@
 **Estado:** Aceptada · **Fecha:** 2026-10-30
 
 > Números de fase según la numeración vigente desde 2026-11-02 (`docs/plan.md` §5).
+> El paso "dbt" del Contexto pasó a ser Dataform, invocado directamente por Workflows, sin job propio (ADR-0001).
 
 ## Contexto
 El pipeline debe correr solo: una vez al mes (o al día), ejecutar la ingesta y, **solo si terminó bien**, ejecutar dbt.

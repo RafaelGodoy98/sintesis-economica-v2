@@ -110,7 +110,7 @@ Es un tema que aparece en entrevistas y V1 no lo resuelve.
 |---|---|
 | `sa-ingest` | `storage.objectCreator` en bucket raw · `bigquery.dataEditor` en dataset `raw` y `ops` · `bigquery.jobUser` en proyecto · `secretmanager.secretAccessor` **solo** en el secreto de la API BDE |
 | `sa-dataform` (a confirmar en la fase 3) | `bigquery.dataViewer` en `raw` · `bigquery.dataEditor` en `stg`, `marts` · `bigquery.jobUser` |
-| `sa-workflows` | `run.invoker` (o `run.developer` para ejecutar jobs) sobre los dos jobs · `logging.logWriter` |
+| `sa-workflows` | Ejecutar el job de ingesta (`run.invoker` o `run.developer`, a confirmar en la fase 4) · invocar Dataform (rol a definir en la fase 4; ya no hay job de dbt, ADR-0001) · `logging.logWriter` |
 | `sa-scheduler` | `workflows.invoker` sobre el workflow |
 | `sa-ci` (GitHub Actions vía WIF) | `artifactregistry.writer` en el repo de imágenes · permisos de deploy acotados · lectura del bucket de estado de Terraform |
 | Tu usuario | Owner solo en el proyecto dev; en prod, viewer + capacidad de impersonar `sa-ci` para emergencias |
@@ -246,6 +246,8 @@ a la service account `sa-dataform`.
 ### Fase 4 — Despliegue y orquestación · ~1–2 semanas
 **Aprendes:** Cloud Run Jobs, Scheduler, Workflows, observabilidad.
 - Módulos Terraform `ingest_job` (Cloud Run Job, cada uno con su SA, timeout, reintentos, límites de CPU/memoria).
+- `sa-workflows` y `sa-scheduler` se crean aquí, junto con el job, el workflow y el Scheduler (decisión de la 3.0: cada
+  cuenta de servicio nace con su recurso).
 - `workflow.yaml`: ingest → invocación de Dataform; manejo de error con log `severity=ERROR`.
 - Cloud Scheduler con zona horaria `America/Santiago`.
 - Alerta en Cloud Monitoring: política basada en logs de error del workflow/jobs → email.
@@ -260,7 +262,7 @@ a la service account `sa-dataform`.
 - `ci.yml` (en cada PR): ruff, pytest, `sqlfluff lint`, `dataform compile` + `dataform run --dry-run` (y luego `run`) con sufijo de dataset por PR (el `dry-run` valida
   contra tablas que ya existen: necesita un entorno con las tablas creadas), `terraform fmt -check` + `validate` + `plan` comentado en el PR.
 - `deploy.yml` (merge a `main`): build y push de imágenes con tag del commit SHA, `terraform apply` en dev; prod con aprobación manual (GitHub Environments).
-- Autenticación a GCP solo por WIF, restringida al repositorio y rama.
+- Autenticación a GCP solo por WIF, restringida al repositorio y rama. `sa-ci` se crea aquí (decisión de la 3.0).
 - Trabajar con ramas y PR aunque estés solo: el historial de PRs es parte del portafolio.
 - **Listo cuando:** un cambio de una línea en un SQLX de Dataform llega a prod solo vía PR + aprobación.
 

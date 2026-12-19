@@ -1,0 +1,71 @@
+diff --git a/infra/envs/dev/iam.tf b/infra/envs/dev/iam.tf
+new file mode 100644
+index 0000000..e250501
+--- /dev/null
++++ b/infra/envs/dev/iam.tf
+@@ -0,0 +1,31 @@
++# sa-ingest: rows of the IAM table in docs/plan.md
++resource "google_storage_bucket_iam_member" "ingest_raw_object_creator" {
++  bucket = google_storage_bucket.raw.name
++  role   = "roles/storage.objectCreator"
++  member = "serviceAccount:${google_service_account.ingest.email}"
++}
++
++resource "google_bigquery_dataset_iam_member" "ingest_raw_editor" {
++  dataset_id = "raw"
++  role       = "roles/bigquery.dataEditor"
++  member     = "serviceAccount:${google_service_account.ingest.email}"
++}
++
++resource "google_bigquery_dataset_iam_member" "ingest_ops_editor" {
++  dataset_id = "ops"
++  role       = "roles/bigquery.dataEditor"
++  member     = "serviceAccount:${google_service_account.ingest.email}"
++}
++
++# jobUser only exists at project level.
++resource "google_project_iam_member" "ingest_job_user" {
++  project = var.project_id
++  role    = "roles/bigquery.jobUser"
++  member  = "serviceAccount:${google_service_account.ingest.email}"
++}
++
++resource "google_secret_manager_secret_iam_member" "ingest_bde_accessor" {
++  secret_id = google_secret_manager_secret.bde_api.id
++  role      = "roles/secretmanager.secretAccessor"
++  member    = "serviceAccount:${google_service_account.ingest.email}"
++}
+diff --git a/infra/envs/dev/secrets.tf b/infra/envs/dev/secrets.tf
+new file mode 100644
+index 0000000..505bc53
+--- /dev/null
++++ b/infra/envs/dev/secrets.tf
+@@ -0,0 +1,7 @@
++# The secret value is loaded by hand with gcloud, never in Terraform.
++resource "google_secret_manager_secret" "bde_api" {
++  secret_id = "bde-api-credentials"
++  replication {
++    auto {}
++  }
++}
+diff --git a/infra/envs/dev/service_accounts.tf b/infra/envs/dev/service_accounts.tf
+new file mode 100644
+index 0000000..abdb213
+--- /dev/null
++++ b/infra/envs/dev/service_accounts.tf
+@@ -0,0 +1,4 @@
++resource "google_service_account" "ingest" {
++  account_id   = "sa-ingest"
++  display_name = "Ingest job"
++}
+diff --git a/infra/envs/dev/storage.tf b/infra/envs/dev/storage.tf
+new file mode 100644
+index 0000000..d27d8e5
+--- /dev/null
++++ b/infra/envs/dev/storage.tf
+@@ -0,0 +1,5 @@
++resource "google_storage_bucket" "raw" {
++  name                        = "${var.project_id}-raw"
++  location                    = var.region
++  uniform_bucket_level_access = true
++}
