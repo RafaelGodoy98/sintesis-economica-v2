@@ -56,7 +56,7 @@ debilitar los pasos del pipeline por usar una herramienta llamativa si este no e
 sola API REST simple, y el resto de las fuentes son HTML y xlsx. dlt rinde más con muchas APIs complejas (paginación,
 JSON anidado, cargas incrementales)._
 
-_(Redactada por Claude a partir de lo que dijo Rafael en la sesión del 2026-10-30; Rafael la revisa.)_
+_(Redactada a partir de la sesión del 2026-10-30 y revisada por el autor.)_
 
 ## Consecuencias
 - **Contrato en la fase 1:** el conector solo descarga y entrega bytes, nombre, tipo, URL sin credenciales y fecha. El
@@ -66,7 +66,7 @@ _(Redactada por Claude a partir de lo que dijo Rafael en la sesión del 2026-10-
 - **Experimento con dlt:** después del conector propio de la API BDE, una rama `experiment/dlt-bde` hace lo mismo con
   dlt para comparar líneas de código, comportamiento en el sandbox (¿usa DML?) y qué queda guardado. El resultado se
   documenta, y no se integra a `main` salvo que haya un ADR nuevo.
-  **Actualización (2026-11-04):** Rafael descartó el experimento al cerrar la fase 1. La opción A ya funciona de
+  **Actualización (2026-11-04):** el experimento se descartó al cerrar la fase 1. La opción A ya funciona de
   punta a punta (conector, raw, parser, CLI y Docker), y la pregunta clave del experimento (¿dlt usa DML en el
   sandbox?) no cambia esta decisión. Se reabre solo si se suman varias APIs REST complejas.
 

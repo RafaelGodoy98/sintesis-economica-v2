@@ -1,7 +1,7 @@
 # Fichas de fuentes
 
 Una ficha describe cómo V1 obtiene, parsea y valida una fuente, para portarla a V2 sin copiar código.
-La redacta el subagente `v1-analista` (solo lectura sobre V1), Claude la contrasta con el código y Rafael la valida.
+La redacta el subagente `v1-analista` (solo lectura sobre V1), se contrasta con el código y luego se valida a mano.
 Recién con la ficha validada se planifica el conector de V2. Rutas citadas: relativas a V1.
 
 | Fuente | `source_id` | Estado |
@@ -14,10 +14,10 @@ Recién con la ficha validada se planifica el conector de V2. Rutas citadas: rel
 
 ## Banco Central de Chile — API BDE (`bcentral_uf`, `bcentral_imacec`)
 
-**Estado:** borrador verificado contra la API (2026-11-03), pendiente de validación de Rafael.
-**Contraste (Claude, 2026-11-03):** `scripts/conectores/bcentral_api.py`, `scripts/conectores/bcentral_estatico.py`,
+**Estado:** borrador verificado contra la API (2026-11-03), pendiente de validación.
+**Contraste (2026-11-03):** `scripts/conectores/bcentral_api.py`, `scripts/conectores/bcentral_estatico.py`,
 `scripts/core/http.py` y `sintesis/config.yaml` revisados contra el borrador de `v1-analista`: sin discrepancias.
-**Decisión de alcance (Rafael, 2026-11-03):** la rebanada vertical trae **UF + IMACEC (10 series), todo por la API BDE**.
+**Decisión de alcance (2026-11-03):** la rebanada vertical trae **UF + IMACEC (10 series), todo por la API BDE**.
 El Excel estático del IMACEC que usaba V1 se descarta: un solo formato (JSON), sin layout de Excel frágil.
 
 Requiere credenciales: `SINTESIS_BDE_USER` (el **email** registrado) y `SINTESIS_BDE_PASSWORD`. El acceso a la API se
@@ -40,7 +40,7 @@ activa aparte de la cuenta del sitio de la BDE.
   imprimía al reintentar y en el reporte de errores (`scripts/core/http.py:23,26`; `scripts/main.py:42-43`).
 
 ### Verificado contra la API (2026-11-03)
-Spike desechable (fuera del repo), corrido por Rafael con sus credenciales; Claude nunca vio la URL ni la clave.
+Spike desechable (fuera del repo), corrido localmente con credenciales propias; el agente nunca vio la URL ni la clave.
 
 - **El `@` del usuario debe ir sin codificar.** Con `%40` (lo que hace un cliente HTTP "estándar") la API rechaza las
   credenciales. Con `@` literal, como lo envía el navegador, funciona.
@@ -119,7 +119,7 @@ Spike desechable (fuera del repo), corrido por Rafael con sus credenciales; Clau
 - ¿Se ingesta la UF sin consumidor?: sí, por decisión de alcance (rebanada vertical).
 - Respuesta para fechas sin dato: se omiten (UF). Credenciales malas: `Codigo=-5` con HTTP 200.
 
-### Decisiones de la 1.3 (Rafael, 2026-11-03)
+### Decisiones de la 1.3 (2026-11-03)
 1. **Ventana:** historia completa en cada corrida (UF desde 2000-01-01; IMACEC desde 1996-01-01), hasta hoy + 45 días.
    Captura las revisiones del IMACEC sin guardar estado; si nada cambió, el archivo es idéntico y no se guarda de nuevo.
 2. **Raw:** un archivo por serie (`<series_id>.json`), la respuesta tal cual.
@@ -127,7 +127,7 @@ Spike desechable (fuera del repo), corrido por Rafael con sus credenciales; Clau
    del IMACEC total (369 meses) todas son `OK`. Un formato de fecha o valor distinto al verificado **falla**.
 4. **Nota de prensa PDF:** pendiente para la fase 2, junto con el control de la variación publicada.
 
-### Idea de control (Rafael, 2026-11-03): contrastar la variación calculada con la publicada
+### Idea de control (2026-11-03): contrastar la variación calculada con la publicada
 La variación del IMACEC desestacionalizado que publica el Banco Central **ya ha venido mal calculada**. Propuesta:
 calcular la variación en Dataform desde el índice y compararla con la publicada; si difieren más que el redondeo,
 emitir una alerta. **Dónde está la publicada:** la API no la trae (en el catálogo solo hay índices y
@@ -147,8 +147,8 @@ emitir una alerta. **Dónde está la publicada:** la API no la trae (en el catá
 
 En V2 son **dos fuentes** en `sources.yaml` (una por estado: `T` en tramitación, `L` publicada), cada una con su propio raw. En V1 el registro tenía un solo id (`senado`) que el conector no usaba.
 
-**Estado:** borrador — pendiente de validación de Rafael.
-**Contraste (Claude, 2026-10-30):** `scripts/conectores/senado.py`, `scripts/core/http.py`, `scripts/core/registro.py` y `sintesis/config.yaml` revisados contra la ficha: sin discrepancias, salvo la pregunta del `~` (resuelta abajo).
+**Estado:** borrador — pendiente de validación.
+**Contraste (2026-10-30):** `scripts/conectores/senado.py`, `scripts/core/http.py`, `scripts/core/registro.py` y `sintesis/config.yaml` revisados contra la ficha: sin discrepancias, salvo la pregunta del `~` (resuelta abajo).
 
 No requiere credenciales.
 
@@ -161,7 +161,7 @@ Cada consulta devuelve una tabla HTML (Fecha · N° Boletín · Título · Estad
 
 ### Endpoint(s) y método
 - `GET https://tramitacion.senado.cl/appsenado/index.php?mo=tramitacion&ac=avanzada_resultado&cadena=<CADENA>` (`senado.py:35`).
-- `<CADENA>`: 14 campos separados por `~`, codificada con `quote(..., safe="")` (`senado.py:59`). Las `/` de las fechas quedan como `%2F`. El `~` queda **literal**: desde Python 3.7, `quote` nunca codifica `~`. Lo verificó Claude; es coherente con `scripts/core/fuentes_urls.json:53,57`.
+- `<CADENA>`: 14 campos separados por `~`, codificada con `quote(..., safe="")` (`senado.py:59`). Las `/` de las fechas quedan como `%2F`. El `~` queda **literal**: desde Python 3.7, `quote` nunca codifica `~`. Verificado; es coherente con `scripts/core/fuentes_urls.json:53,57`.
 - Sin autenticación ni cookies. `requests.get` con timeout de 60 s (`senado.py:64`), 3 intentos y 2 s entre intentos (`scripts/core/http.py:12-26`). Éxito = status 200 y cuerpo no vacío (`http.py:18`).
 - Sin pausa entre las dos consultas.
 - Ejemplos (`fuentes_urls.json:51-58`):
@@ -240,7 +240,7 @@ Campos que consume `sintesis/proyectos_ley/armar.py`. El armado del boletín que
 - **`guardar_archivo`, `estado_descargas.json`, `fuentes_urls.json`, archivado en `_Old` y `va_a_central`** (`scripts/core/almacenamiento.py:73-132`): V2 los reemplaza por raw inmutable en GCS.
 - **Armado de PDF/HTML/correo y etiquetas de presentación:** fuera de alcance de V2.
 
-### Preguntas abiertas para Rafael
+### Preguntas abiertas
 1. ¿Raw = HTML crudo (fiel, idempotente por sha256, se reparsea sin volver a descargar) o la tabla extraída? V1 solo guarda la tabla.
 2. Período: ¿mes anterior + días del mes en curso (V1, con solape y resultado que depende del día de ejecución) o ventanas mensuales cerradas?
 3. Si se alcanzan las 1.000 filas: ¿fallar o partir el período?

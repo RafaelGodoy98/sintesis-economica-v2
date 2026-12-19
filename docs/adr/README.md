@@ -5,7 +5,7 @@ qué se decidió y qué consecuencias tiene. Sirve para responder "¿por qué es
 de la memoria de nadie.
 
 **Reglas del proyecto**
-- Claude redacta Contexto y Opciones. **La sección Decisión la escribe Rafael**, con sus palabras.
+- El agente (Claude Code) redacta Contexto y Opciones. **La sección Decisión la escribe el autor**, con sus palabras.
 - Estado: `Propuesta` mientras falta la decisión; `Aceptada` cuando está escrita; `Reemplazada por ADR-NNNN` si cambia.
 - Un ADR aceptado no se reescribe: si la decisión cambia, se crea uno nuevo que lo reemplaza.
 - Máximo ~1 página. En español (D5).
@@ -34,7 +34,7 @@ Problema y restricciones que importan para esta decisión.
 - En contra: ...
 
 ## Decisión
-_La escribe Rafael._
+_La escribe el autor._
 
 ## Consecuencias
 Qué se vuelve más fácil, qué se vuelve más difícil y qué queda pendiente.

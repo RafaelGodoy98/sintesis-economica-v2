@@ -48,7 +48,7 @@ SELECT
   e.expected_period,
   d.last_period,
   e.calendar_until,
-  -- Una sola regla para todas las fuentes, también la UF (Rafael agregó su calendario: el día 9 publica el mes siguiente).
+  -- Una sola regla para todas las fuentes, también la UF (su calendario se agregó a mano: el día 9 publica el mes siguiente).
   CASE
     WHEN d.last_period >= e.expected_period THEN 'OK'
     ELSE 'ATRASADO'
