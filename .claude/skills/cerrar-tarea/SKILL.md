@@ -42,7 +42,7 @@ Cierra la tarea actual siguiendo estos pasos en orden. No te saltes ninguno; si 
 
 ## 7. Subir y abrir el PR
 - Antes de subir, muestra qué se va a enviar: `git log --oneline main..HEAD` y `git diff --stat main`.
-- `git push -u origin <rama>` y `gh pr create --base main` con estas secciones: **Qué** (plan y archivos), **Verificación** (resultados reales, incluidas las fallas), **Revisión de convenciones** (veredicto del subagente) y **Para validar (Rafael)** (casillas concretas).
+- `git push -u origin <rama>` y `gh pr create --base main` con estas secciones: **Qué** (plan y archivos), **Verificación** (resultados reales, incluidas las fallas), **Revisión de convenciones** (veredicto del subagente) y **Para validar** (casillas concretas). Texto impersonal y ejecutivo, sin autoría en tercera persona (ver CLAUDE.md, Convenciones).
 - Nunca hagas merge ni push a `main`: eso lo decide y lo hace Rafael.
 
 ## 8. Resumen para Rafael

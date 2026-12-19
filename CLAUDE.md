@@ -32,3 +32,4 @@ Plan completo: docs/plan.md. Decisiones: docs/adr/. Fuentes: docs/fuentes.md. Pl
 ## Convenciones
 - Código e identificadores en inglés; documentación de dominio en español (D5). Excepción: los valores de ids de fuentes y series (datos del dominio) en español, `snake_case` (p. ej. `empleo_regional`, `senado_leyes_publicadas`); los nombres de columnas y campos van en inglés (`source_id`, `series_id`, `period`, `value`).
 - Commits pequeños, una rama y un PR por tarea.
+- Estilo de lo que queda en el repo y en GitHub (docs, comentarios, descripciones, commits, PR): impersonal y ejecutivo, sin autoría en tercera persona (nada de "escrito por Rafael", "decisión de Rafael", "Claude agrega"). La autoría ya está en git. Se mantiene la atribución de Claude Code (Co-Authored-By y pie del PR). Excepción: `CLAUDE.md` y `.claude/`, que son instrucciones para el agente.
