@@ -102,7 +102,7 @@ infra/
 └── envs/dev/         # el entorno: llama a los módulos con sus variables
 ```
 
-## 7. Políticas como código (lo que mencionaste)
+## 7. Políticas como código
 
 Sí existe y es lo que hacen las empresas para que las reglas de alto nivel se cumplan al pasar de dev a prod:
 `terraform plan` puede exportarse como **JSON** (`terraform show -json plan.out`), y un motor de políticas lo evalúa antes
@@ -120,7 +120,7 @@ proyecto). Se complementan: el escáner entra en la CI de la fase 5.
 
 ## 8. Qué hace cada uno
 
-- **Claude Code:** propone y escribe la mayor parte del HCL, corre `fmt`, `validate` y `plan`, y explica el plan.
+- **El agente (Claude Code):** propone y escribe la mayor parte del HCL, corre `fmt`, `validate` y `plan`, y explica el plan.
 - **El autor:** escribe los bindings IAM, lee cada `plan` y corre `apply` y `destroy`.
 - **`revisor-iam`:** revisa los permisos antes de cada PR que toque `infra/`.
 
