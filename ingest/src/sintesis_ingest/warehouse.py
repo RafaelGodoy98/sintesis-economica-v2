@@ -185,6 +185,34 @@ REFERENCE_SCHEMAS = {
             description="Cuándo se calibró el rango y en qué crisis habría sonado; escrito a mano, opcional.",
         ),
     ],
+    # Validación cruzada (2.7): cifras publicadas (V1, notas de prensa) que mart_kpi_edition debe reproducir
+    # para esa fecha de corte; las compara assert_kpi_matches_validation.
+    "validation_kpi": [
+        bigquery.SchemaField(
+            "as_of_date",
+            "DATE",
+            mode="REQUIRED",
+            description="Fecha de corte de la edición publicada (p. ej. 2026-11-20).",
+        ),
+        bigquery.SchemaField(
+            "series_id", "STRING", mode="REQUIRED", description="Serie (p. ej. imacec_total)."
+        ),
+        bigquery.SchemaField(
+            "measure", "STRING", mode="REQUIRED", description="var_12m o var_month, como en mart_kpi_edition."
+        ),
+        bigquery.SchemaField(
+            "expected_rounded",
+            "NUMERIC",
+            mode="REQUIRED",
+            description="Cifra publicada, en % con 1 decimal (p. ej. 0.2).",
+        ),
+        bigquery.SchemaField(
+            "source",
+            "STRING",
+            mode="REQUIRED",
+            description="Dónde se publicó la cifra (edición de V1, nota de prensa).",
+        ),
+    ],
     # reference_period queda como texto AAAA-MM (como lo escribe una persona); Dataform lo convierte a fecha.
     "release_calendar": [
         bigquery.SchemaField(

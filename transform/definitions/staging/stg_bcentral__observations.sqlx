@@ -21,21 +21,14 @@ WITH latest_edition AS (
   SELECT
     series_id,
     MAX(ingest_date) AS ingest_date
-  FROM ${ref("observations")}
-  WHERE source_id LIKE 'bcentral_%'
+  FROM ${ref("stg_bcentral__observation_editions")}
   GROUP BY series_id
 )
 
 -- 2. Las filas de esa edición, completa: si la edición nueva ya no trae un período, ese período desaparece
 --    (sin "datos zombi" de ediciones anteriores).
-SELECT
-  o.source_id,
-  o.series_id,
-  o.period,
-  o.value,
-  o.ingest_date,
-  o.file_sha256
-FROM ${ref("observations")} AS o
+SELECT e.*
+FROM ${ref("stg_bcentral__observation_editions")} AS e
 INNER JOIN latest_edition AS l
-  ON o.series_id = l.series_id
-  AND o.ingest_date = l.ingest_date
+  ON e.series_id = l.series_id
+  AND e.ingest_date = l.ingest_date

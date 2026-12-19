@@ -1,0 +1,19 @@
+config {
+  type: "assertion",
+  description: "Validación cruzada (detiene la corrida): con una fecha de corte que tiene cifras publicadas en reference.validation_kpi, mart_kpi_edition debe reproducirlas. Con otras fechas no hay nada que comparar. Devuelve las diferencias."
+}
+
+SELECT
+  v.as_of_date,
+  v.series_id,
+  v.measure,
+  v.expected_rounded,
+  k.value_rounded,
+  v.source
+FROM ${ref("validation_kpi")} AS v
+INNER JOIN (SELECT DISTINCT as_of_date FROM ${ref("mart_kpi_edition")}) AS edition USING (as_of_date)
+LEFT JOIN ${ref("mart_kpi_edition")} AS k
+  ON k.as_of_date = v.as_of_date
+  AND k.series_id = v.series_id
+  AND k.measure = v.measure
+WHERE k.value_rounded IS NULL OR k.value_rounded != v.expected_rounded

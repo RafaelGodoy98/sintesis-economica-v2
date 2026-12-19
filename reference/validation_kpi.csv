@@ -1,0 +1,7 @@
+as_of_date,series_id,measure,expected_rounded,source
+2026-11-20,imacec_total,var_12m,0.2,V1 contenido_2026-11 (sep-2026)
+2026-11-20,imacec_no_minero,var_12m,2.0,V1 contenido_2026-11 (sep-2026)
+2026-11-20,imacec_total_desest,var_month,1.9,V1 contenido_2026-11 y nota de prensa del Banco Central (sep-2026)
+2026-12-07,imacec_total,var_12m,-1.7,Nota de prensa Banco Central Imacec octubre 2026 (Tabla 1)
+2026-12-07,imacec_no_minero,var_12m,-1.0,Nota de prensa Banco Central Imacec octubre 2026 (Tabla 1)
+2026-12-07,imacec_total_desest,var_month,-0.1,Nota de prensa Banco Central Imacec octubre 2026 (Tabla 1)

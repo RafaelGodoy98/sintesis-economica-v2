@@ -1,0 +1,6 @@
+config {
+  type: "declaration",
+  schema: "reference",
+  name: "validation_kpi",
+  description: "Cifras publicadas (V1, notas de prensa) que mart_kpi_edition debe reproducir en su fecha de corte; mantenidas a mano en reference/validation_kpi.csv (make load)."
+}
