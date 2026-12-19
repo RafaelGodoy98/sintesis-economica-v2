@@ -1,12 +1,12 @@
 # 2026-11-02 — Replanificación: rebanada vertical con el Banco Central
 
 ## Contexto
-El plan original construía las 3 fuentes del MVP en la fase 1 antes de pasar a BigQuery, Terraform y la nube. Rafael
-propone (y Claude recomienda) un **walking skeleton**: una sola fuente de punta a punta y, después, el ensanche.
+El plan original construía las 3 fuentes del MVP en la fase 1 antes de pasar a BigQuery, Terraform y la nube. Se
+adopta un **walking skeleton**: una sola fuente de punta a punta y, después, el ensanche.
 Motivos: el mayor riesgo (Dataform con el sandbox, ADR-0001) y las competencias menos conocidas (BigQuery, Dataform,
 Terraform, IAM, Cloud Run) están en las fases siguientes; un pipeline completo con una fuente vale más en el portafolio;
 y el contrato común (ADR-0003) se diseña mejor con una fuente real y se pone a prueba con la segunda.
-**Decisiones de Rafael (2026-11-02):** fuente = Banco Central (UF/IMACEC); orden 1 → 3 → 2 → 4 → 5 → ensanche, con renumeración.
+**Decisiones (2026-11-02):** fuente = Banco Central (UF/IMACEC); orden 1 → 3 → 2 → 4 → 5 → ensanche, con renumeración.
 
 ## Rama
 `docs/replan-rebanada-vertical`, desde `main`. Solo documentación.
@@ -36,7 +36,7 @@ y el contrato común (ADR-0003) se diseña mejor con una fuente real y se pone a
 - `docs/adr/0001` y `0002`: corregir solo las referencias a números de fase en Contexto y Consecuencias (la Decisión
   no se toca), con una nota "numeración de fases vigente desde 2026-11-02".
 - `docs/delegacion.md`: fases de `revisor-iam` (2 → 3), `validador-cifras` y `agregar-serie` (3 → 2), `agregar-fuente` (→ 6).
-- Memoria de Claude: los parsers supervisados del INE pasan a la fase 6.
+- Memoria del agente: los parsers supervisados del INE pasan a la fase 6.
 
 ## Tablero nuevo de la fase 1 (Banco Central)
 | # | Tarea |
@@ -56,7 +56,7 @@ parquet/CSV, y una segunda corrida no duplica nada.
 `make lint`. Releer que no queden números de fase viejos en `plan.md`, CLAUDE.md, los ADR y `delegacion.md`
 (un grep de "fase N"), salvo en el registro histórico (Anexo A, planes de tareas cerradas).
 
-## Para que valide Rafael
+## Para validar
 - La tabla de renumeración y el tablero nuevo de la fase 1.
 - Que el ensanche al final (fase 6) y su relación con el fin de la prueba gratuita te parezcan bien.
 
