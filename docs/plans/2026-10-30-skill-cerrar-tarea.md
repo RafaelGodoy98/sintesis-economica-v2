@@ -7,7 +7,7 @@ falló porque el lint no se corrió antes. Tarea corta (un archivo de instruccio
 
 ## Qué
 `.claude/skills/cerrar-tarea/SKILL.md`, con 7 pasos: rama → qué cambió → verificación → documentación → commits → PR → resumen.
-- `disable-model-invocation: true`: solo Rafael la activa con `/cerrar-tarea`. Claude no decide cuándo una tarea está cerrada.
+- `disable-model-invocation: true`: solo el autor la activa con `/cerrar-tarea`. El agente no decide cuándo una tarea está cerrada.
 - Incluye los dos controles que faltaron: agregar archivos por nombre y correr `make lint` antes de commitear.
 - Nunca hace merge ni push a `main`.
 

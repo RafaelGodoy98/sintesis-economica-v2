@@ -1,4 +1,4 @@
-"""Canario de credenciales (idea de Rafael, 1.2): vigila las credenciales por su VALOR, en todos los tests.
+"""Canario de credenciales (1.2): vigila las credenciales por su VALOR, en todos los tests.
 
 En cada test, las credenciales BDE son falsas pero reconocibles, y el test corre en una carpeta vacía (nunca
 lee el .env real). Al terminar, se buscan en todo lo que salió
@@ -23,7 +23,7 @@ CANARIES = {CANARY_USER, CANARY_PASSWORD, quote(CANARY_PASSWORD, safe=""), "CANA
 
 @pytest.fixture(autouse=True)
 def credential_canary(monkeypatch, caplog, capsys, tmp_path):
-    # Cada test corre en una carpeta vacía: ninguno puede leer el .env real (con las credenciales de Rafael).
+    # Cada test corre en una carpeta vacía: ninguno puede leer el .env real (con las credenciales reales).
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("SINTESIS_BDE_USER", CANARY_USER)
     monkeypatch.setenv("SINTESIS_BDE_PASSWORD", CANARY_PASSWORD)
