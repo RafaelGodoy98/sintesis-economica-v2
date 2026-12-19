@@ -208,7 +208,7 @@ a la service account `sa-dataform`.
 > Desde la 2.2a (2026-11-06) hay facturación (prueba gratuita): ambas restricciones ya no aplican.
 
 **Aprendes:** modelado analítico, Dataform, calidad de datos, costos de BigQuery.
-- ~~Go/no-go de Dataform con el sandbox~~ → **GO** (2.1). Región `us-central1` (decisión de Rafael). Desarrollo con la
+- ~~Go/no-go de Dataform con el sandbox~~ → **GO** (2.1). Región `us-central1`. Desarrollo con la
   CLI local (`make transform-compile` / `make transform`), sin repositorio de Dataform en GCP hasta la fase 3/4.
 - Alcance de la rebanada: solo las series del Banco Central (UF, IMACEC). Las demás fuentes se modelan en la fase 6.
 - `warehouse.py`: carga con *load jobs* **desde archivos locales** (decisión de alcance: el bucket raw se crea con Terraform en la fase 3), esquema
@@ -234,9 +234,9 @@ a la service account `sa-dataform`.
 ### Fase 3 — Fundación GCP con Terraform · ~1–2 semanas
 > **La prueba gratuita ya está activa desde la fase 2** (2.2a, 2026-11-06; vence ~2027-02-04, sección 6): las fases 3, 4 y 5 deben caber en ese plazo.
 **Aprendes:** Terraform, IAM, Secret Manager, gestión de costos.
-- **Al pasar a cuenta pagada: reevaluar el sandbox de Claude Code** (postergado en la 1.1a, la 2.0 y la 2.2a. Al activar la prueba gratuita se reevaluó y se mantuvieron las reglas: durante la prueba Google no cobra, así que la credencial recién vale dinero real con la cuenta pagada). Alternativa a evaluar en la misma discusión: trabajar dentro de un *devcontainer* con impersonación de una service account (credenciales de vida corta), como hacen equipos con más infraestructura (idea de Rafael, 2.0).
+- **Al pasar a cuenta pagada: reevaluar el sandbox de Claude Code** (postergado en la 1.1a, la 2.0 y la 2.2a. Al activar la prueba gratuita se reevaluó y se mantuvieron las reglas: durante la prueba Google no cobra, así que la credencial recién vale dinero real con la cuenta pagada). Alternativa a evaluar en la misma discusión: trabajar dentro de un *devcontainer* con impersonación de una service account (credenciales de vida corta), como hacen equipos con más infraestructura (idea surgida en la 2.0).
   En la misma discusión, como concepto: un **hook de Claude Code** que revise la salida de cada comando y bloquee las
-  credenciales reales antes de que lleguen a Claude (idea de Rafael, 1.2). Lo leería el script del hook, nunca Claude.
+  credenciales reales antes de que lleguen al agente (idea surgida en la 1.2). Lo leería el script del hook, nunca el agente.
 - `infra/bootstrap`: bucket de estado remoto (con versionado), habilitación de APIs, presupuesto con alertas (budget de billing).
 - Recursos: buckets (raw con lifecycle hacia Nearline/Coldline), datasets BQ (`raw`, `stg`, `marts`, `ops`) con descripción y labels, Artifact Registry, Secret Manager (el **valor** del secreto se carga a mano con `gcloud`, nunca en Terraform/tfvars), service accounts y bindings de la tabla IAM.
 - Separación dev/prod (ver D3).
@@ -267,7 +267,7 @@ a la service account `sa-dataform`.
 ### Fase 6 — Ensanche: Senado e INE · ~2–3 semanas
 **Aprendes:** generalizar un contrato, scraping responsable, reemplazar una transformación manual (Power Query) con tests.
 - Senado (ficha lista en `docs/fuentes.md`): conector, fixture HTML real, parser.
-- INE regional: ficha, conector (API de noticias) y **un parser por archivo** (energía, exportaciones, IPMAN, ISUP), cada uno supervisado por Rafael (hojas, columnas, fechas, filas descartadas). Decidir cómo se obtiene empleo.
+- INE regional: ficha, conector (API de noticias) y **un parser por archivo** (energía, exportaciones, IPMAN, ISUP), cada uno supervisado a mano (hojas, columnas, fechas, filas descartadas). Decidir cómo se obtiene empleo.
 - `Storage` en GCS ya existe (fase 3): las fuentes nuevas solo se agregan a `sources.yaml` y se despliegan.
 - Modelos de Dataform y KPI del resto de las fuentes; validación cruzada completa contra V1.
 - 2.ª iteración: INE nacional / cuadros estadísticos (POST + reparación de xlsx).
@@ -296,9 +296,9 @@ a la service account `sa-dataform`.
   pagada, al terminar se cierra y los recursos se detienen (30 días de gracia). El reloj de 90 días corre desde la activación.
 - Consecuencia en el diseño:
   1. Fases 0 y 1 sin tarjeta; la fase 2 empezó en el sandbox (2.0–2.1: go/no-go de Dataform).
-  2. **Cambio (2026-11-06, 2.2a):** la prueba gratuita se activó durante la fase 2, no al inicio de la 3. Motivo
-     (Rafael): demostrar GCP como lo opera una empresa; los límites del sandbox (sin DML, sin Cloud Storage, expiración
-     de 60 días) agregaban ruido. Su límite personal es febrero de 2027, así que el reloj sirve. Vence ~**2027-02-04**:
+  2. **Cambio (2026-11-06, 2.2a):** la prueba gratuita se activó durante la fase 2, no al inicio de la 3. Motivo:
+     demostrar GCP como lo opera una empresa; los límites del sandbox (sin DML, sin Cloud Storage, expiración
+     de 60 días) agregaban ruido. El plazo del proyecto es febrero de 2027, así que el reloj sirve. Vence ~**2027-02-04**:
      las fases 2–5 deben caber; el ensanche (fase 6) se recorta si no alcanza.
      Presupuesto adelantado desde la fase 3: **CLP 10.000 mensual**, alertas 50/90/100 % (se reproduce en Terraform).
   3. Tablas de Dataform como `table`/`view` por defecto; `incremental` (con `merge`) solo como mejora documentada en un
@@ -322,7 +322,7 @@ a la service account `sa-dataform`.
 ## 7. Forma de trabajo con Claude Code
 
 Incorpora `claude/traspaso-flujo-trabajo-claude-code.md` (Project), con ajustes. Regla base del traspaso, que se adopta
-sin cambios: **Claude construye, verifica y gestiona contexto; Rafael decide, valida y aprueba.** Toda tarea termina
+sin cambios: **el agente (Claude Code) construye, verifica y gestiona contexto; el autor decide, valida y aprueba.** Toda tarea termina
 en un punto de validación explícito.
 
 ### 7.1 Principios adoptados
@@ -331,9 +331,9 @@ en un punto de validación explícito.
 2. **Una sesión por tarea, corta.** Sesión nueva cuando cambia la tarea o el contexto se llenó.
 3. **Plan primero.** Plan mode en toda tarea no trivial; obligatorio en Terraform, IAM y tablas nuevas de Dataform.
 4. **Delegación por riesgo:** lectura → verificación → construcción. Sin modo auto ni bypass de permisos durante el proyecto.
-5. **Lo que se pregunta en entrevistas lo hace Rafael:** bindings IAM, decisión de cada ADR, valores de referencia de los tests, validación cruzada con V1, merge a `main`.
+5. **Lo que se pregunta en entrevistas lo hace el autor:** bindings IAM, decisión de cada ADR, valores de referencia de los tests, validación cruzada con V1, merge a `main`.
 6. **Configurar por necesidad.** Skills, hooks y subagentes nuevos se crean tras repetir algo 2–3 veces.
-7. **La máquina revisa formato; Rafael revisa diseño, lógica y cifras.**
+7. **La máquina revisa formato; el autor revisa diseño, lógica y cifras.**
 
 ### 7.2 Ajustes al traspaso (contraste con el objetivo del proyecto)
 
@@ -348,7 +348,7 @@ El riesgo concreto es que la fase 0 se vuelva meta-trabajo y la ingesta no parta
 | Hook de lint en fase 0 | Pre-commit es la única fuente de verdad del lint (es lo que también corre en CI). Hook opcional que solo llama a `ruff` sobre el archivo editado | Evita dos configuraciones de lint que divergen |
 | Worktrees desde fase 1 | **Al final de fase 1**, después de haber hecho al menos 3 PR normales con ramas | Worktrees sobre un git que aún no dominas multiplican los errores de estado. Primero ramas y PR; después paralelismo |
 | Etapa C tras 2 parsers revisados | Se mantiene, con un criterio extra: poder explicar sin ayuda qué prueba cada test de esos dos parsers | El criterio es comprensión, no cantidad |
-| MCP para BigQuery en fase 2 | No. Claude usa `bq` CLI con tu usuario y tú ves los comandos | Un comando visible es más auditable y enseña la CLI que se usa en el trabajo |
+| MCP para BigQuery en fase 2 | No. El agente usa `bq` CLI con el usuario del autor, que ve los comandos | Un comando visible es más auditable y enseña la CLI que se usa en el trabajo |
 | `test-runner` como subagente | Sí, desde fase 1 | Es el que más protege el contexto de la sesión principal (logs largos) |
 | `docs/plans/` | Sí, versionado en el repo público, máximo una página por plan | Muestra proceso; el tope evita ruido |
 | Cowork como espacio de planificación | Sí. Su resultado siempre termina como archivo en el repo (`docs/plan.md`, ADR) | Principio 1 |
@@ -356,7 +356,7 @@ El riesgo concreto es que la fase 0 se vuelva meta-trabajo y la ingesta no parta
 
 ### 7.3 Ciclo estándar por tarea
 
-1. Sesión nueva en VS Code (ventana WSL) → plan mode → Claude lee `CLAUDE.md`, `docs/plan.md` y ADR relevantes.
+1. Sesión nueva en VS Code (ventana WSL) → plan mode → el agente lee `CLAUDE.md`, `docs/plan.md` y ADR relevantes.
 2. Plan iterado contigo → guardado en `docs/plans/AAAA-MM-DD-<tarea>.md`.
 3. Rama nueva → ejecución con aprobación de ediciones.
 4. `make test` (o `test-runner`) hasta pasar.
@@ -384,15 +384,15 @@ Tope: **2 días para el flujo de trabajo**, el resto de la fase es código.
 
 | # | Tarea | Quién | Listo cuando |
 |---|---|---|---|
-| 0.1 | Verificar entorno WSL: `docker run hello-world`, `uv`, `git`, `gcloud`, `terraform` | Tú, Claude guía | Todos responden |
-| 0.2 | `git init` en `~/projects/sintesis-economica-v2`, `.gitignore`, `.gitattributes`, repo en GitHub (privado hasta limpiarlo) | Tú | Primer commit pusheado |
-| 0.3 | Mover este plan a `docs/plan.md`; crear `CLAUDE.md` raíz (borrador en anexo A) | Claude propone, tú apruebas | Commit |
-| 0.4 | `.claude/agents/v1-analista.md` | Claude propone, tú lees la definición | Primera ficha de prueba (Senado) en `docs/fuentes.md` |
-| 0.5 | `pyproject.toml` con uv, ruff, pytest, pre-commit (+ detect-secrets) | Claude, en plan mode | `pre-commit run --all-files` limpio |
-| 0.6 | `config.py` (pydantic-settings) y `sources.yaml` + validación | Claude | Test que falla con un YAML inválido |
-| 0.7 | Logging JSON | Claude | Test que verifica el formato |
-| 0.8 | Copiar fixtures desde V1 (`/V1/input`, HTML guardados) | Claude | Fixtures en `ingest/tests/fixtures/`, sin datos privados |
-| 0.9 | ADR-0001 (ELT con GCS + BigQuery + dbt) y ADR-0002 (Workflows, sin Dagster) | Claude borrador de contexto/opciones; **tú la decisión** | Dos ADR en `docs/adr/` |
+| 0.1 | Verificar entorno WSL: `docker run hello-world`, `uv`, `git`, `gcloud`, `terraform` | Autor, con guía del agente | Todos responden |
+| 0.2 | `git init` en `~/projects/sintesis-economica-v2`, `.gitignore`, `.gitattributes`, repo en GitHub (privado hasta limpiarlo) | Autor | Primer commit pusheado |
+| 0.3 | Mover este plan a `docs/plan.md`; crear `CLAUDE.md` raíz (borrador en anexo A) | Agente propone, autor aprueba | Commit |
+| 0.4 | `.claude/agents/v1-analista.md` | Agente propone, autor lee la definición | Primera ficha de prueba (Senado) en `docs/fuentes.md` |
+| 0.5 | `pyproject.toml` con uv, ruff, pytest, pre-commit (+ detect-secrets) | Agente, en plan mode | `pre-commit run --all-files` limpio |
+| 0.6 | `config.py` (pydantic-settings) y `sources.yaml` + validación | Agente | Test que falla con un YAML inválido |
+| 0.7 | Logging JSON | Agente | Test que verifica el formato |
+| 0.8 | Copiar fixtures desde V1 (`/V1/input`, HTML guardados) | Agente | Fixtures en `ingest/tests/fixtures/`, sin datos privados |
+| 0.9 | ADR-0001 (ELT con GCS + BigQuery + dbt) y ADR-0002 (Workflows, sin Dagster) | Agente: borrador de contexto/opciones; **autor: la decisión** | Dos ADR en `docs/adr/` |
 
 **Migración desde V1:** no se copia código de V1 al repo. Por cada fuente: ficha de `v1-analista` → la validas → plan →
 implementación nueva con tests. Las credenciales de `.env.local` de V1 no se copian: en local van como variable de
