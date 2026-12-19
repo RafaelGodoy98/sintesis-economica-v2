@@ -29,25 +29,99 @@ RUNS_TABLE = "runs"
 
 # El orden es el de las columnas del CSV (observations.COLUMNS): el load job de CSV las asigna por posición.
 OBSERVATIONS_SCHEMA = [
-    bigquery.SchemaField("source_id", "STRING", mode="REQUIRED"),
-    bigquery.SchemaField("series_id", "STRING", mode="REQUIRED"),
-    bigquery.SchemaField("period", "DATE", mode="REQUIRED"),
-    bigquery.SchemaField("value", "BIGNUMERIC", mode="REQUIRED"),
-    bigquery.SchemaField("file_sha256", "STRING", mode="REQUIRED"),
-    bigquery.SchemaField("raw_path", "STRING", mode="REQUIRED"),
-    bigquery.SchemaField("ingest_date", "DATE", mode="REQUIRED"),
+    bigquery.SchemaField(
+        "source_id",
+        "STRING",
+        mode="REQUIRED",
+        description="Fuente de la que vino la cifra (p. ej. bcentral_imacec); ver sources.yaml.",
+    ),
+    bigquery.SchemaField(
+        "series_id",
+        "STRING",
+        mode="REQUIRED",
+        description="Serie (p. ej. imacec_total); ver reference.series.",
+    ),
+    bigquery.SchemaField(
+        "period",
+        "DATE",
+        mode="REQUIRED",
+        description="Período de la cifra: el día (UF) o el primer día del mes (IMACEC).",
+    ),
+    bigquery.SchemaField(
+        "value",
+        "BIGNUMERIC",
+        mode="REQUIRED",
+        description="Valor exacto, tal como lo publicó la fuente (BIGNUMERIC, sin redondear).",
+    ),
+    bigquery.SchemaField(
+        "file_sha256",
+        "STRING",
+        mode="REQUIRED",
+        description="Huella del archivo raw de origen: el mismo contenido nunca se guarda dos veces.",
+    ),
+    bigquery.SchemaField(
+        "raw_path",
+        "STRING",
+        mode="REQUIRED",
+        description="Ruta del archivo raw de origen, relativa a la carpeta raw (trazabilidad).",
+    ),
+    bigquery.SchemaField(
+        "ingest_date",
+        "DATE",
+        mode="REQUIRED",
+        description=(
+            "Fecha en que se descargó el archivo (p. ej. 2026-12-07). "
+            "Una serie puede tener varias descargas: cada una es una edición (vintage)."
+        ),
+    ),
 ]
 
 RUNS_SCHEMA = [
-    bigquery.SchemaField("run_id", "STRING", mode="REQUIRED"),
-    bigquery.SchemaField("source_id", "STRING", mode="REQUIRED"),
-    bigquery.SchemaField("started_at", "TIMESTAMP", mode="REQUIRED"),
-    bigquery.SchemaField("status", "STRING", mode="REQUIRED"),
-    bigquery.SchemaField("new_files", "INT64", mode="REQUIRED"),
-    bigquery.SchemaField("existing_files", "INT64", mode="REQUIRED"),
-    bigquery.SchemaField("rows_written", "INT64", mode="REQUIRED"),
-    bigquery.SchemaField("duration_s", "FLOAT64", mode="REQUIRED"),
-    bigquery.SchemaField("error", "STRING", mode="NULLABLE"),
+    bigquery.SchemaField(
+        "run_id",
+        "STRING",
+        mode="REQUIRED",
+        description="Identificador de la corrida (el mismo en todas las fuentes de una corrida).",
+    ),
+    bigquery.SchemaField(
+        "source_id", "STRING", mode="REQUIRED", description="Fuente procesada (p. ej. bcentral_uf)."
+    ),
+    bigquery.SchemaField(
+        "started_at", "TIMESTAMP", mode="REQUIRED", description="Inicio de la corrida, en UTC."
+    ),
+    bigquery.SchemaField(
+        "status", "STRING", mode="REQUIRED", description="Resultado de la fuente en esa corrida (ok o error)."
+    ),
+    bigquery.SchemaField(
+        "new_files",
+        "INT64",
+        mode="REQUIRED",
+        description="Archivos raw nuevos (contenido que no se había guardado antes).",
+    ),
+    bigquery.SchemaField(
+        "existing_files",
+        "INT64",
+        mode="REQUIRED",
+        description="Archivos que ya estaban guardados con la misma huella (no se duplican).",
+    ),
+    bigquery.SchemaField(
+        "rows_written",
+        "INT64",
+        mode="REQUIRED",
+        description="Filas de observaciones escritas por la fuente en esa corrida.",
+    ),
+    bigquery.SchemaField(
+        "duration_s",
+        "FLOAT64",
+        mode="REQUIRED",
+        description="Duración del procesamiento de la fuente, en segundos.",
+    ),
+    bigquery.SchemaField(
+        "error",
+        "STRING",
+        mode="NULLABLE",
+        description="Mensaje de error si la fuente falló; vacío si salió bien. Nunca contiene credenciales.",
+    ),
 ]
 
 
@@ -55,27 +129,90 @@ RUNS_SCHEMA = [
 # Un CSV que no esté aquí es un error: así nadie sube una tabla con tipos adivinados por BigQuery.
 REFERENCE_SCHEMAS = {
     "series": [
-        bigquery.SchemaField("series_id", "STRING", mode="REQUIRED"),
-        bigquery.SchemaField("source_id", "STRING", mode="REQUIRED"),
-        bigquery.SchemaField("name", "STRING", mode="REQUIRED"),
-        bigquery.SchemaField("unit", "STRING", mode="REQUIRED"),
-        bigquery.SchemaField("frequency", "STRING", mode="REQUIRED"),
-        bigquery.SchemaField("seasonally_adjusted", "BOOL", mode="REQUIRED"),
+        bigquery.SchemaField(
+            "series_id",
+            "STRING",
+            mode="REQUIRED",
+            description="Identificador único de la serie (p. ej. imacec_total).",
+        ),
+        bigquery.SchemaField(
+            "source_id",
+            "STRING",
+            mode="REQUIRED",
+            description="Fuente de la serie (p. ej. bcentral_imacec); una fuente puede traer varias series.",
+        ),
+        bigquery.SchemaField(
+            "name", "STRING", mode="REQUIRED", description="Nombre para mostrar (p. ej. IMACEC no minero)."
+        ),
+        bigquery.SchemaField(
+            "unit",
+            "STRING",
+            mode="REQUIRED",
+            description="Unidad de la cifra (p. ej. pesos o índice 2018=100).",
+        ),
+        bigquery.SchemaField("frequency", "STRING", mode="REQUIRED", description="monthly o daily."),
+        bigquery.SchemaField(
+            "seasonally_adjusted",
+            "BOOL",
+            mode="REQUIRED",
+            description="true si la serie está desestacionalizada.",
+        ),
     ],
     # Rangos de plausibilidad (2.5): fuera de rango se avisa en marts.plausibility_status, no se detiene.
     "plausibility_ranges": [
-        bigquery.SchemaField("series_id", "STRING", mode="REQUIRED"),
-        bigquery.SchemaField("measure", "STRING", mode="REQUIRED"),
-        bigquery.SchemaField("min_pct", "NUMERIC", mode="REQUIRED"),
-        bigquery.SchemaField("max_pct", "NUMERIC", mode="REQUIRED"),
-        bigquery.SchemaField("notes", "STRING", mode="NULLABLE"),
+        bigquery.SchemaField(
+            "series_id", "STRING", mode="REQUIRED", description="Serie a la que se aplica el rango."
+        ),
+        bigquery.SchemaField(
+            "measure",
+            "STRING",
+            mode="REQUIRED",
+            description=(
+                "var_12m (respecto del mismo período del año anterior) "
+                "o var_month (respecto del período anterior)."
+            ),
+        ),
+        bigquery.SchemaField(
+            "min_pct", "NUMERIC", mode="REQUIRED", description="Límite inferior del rango, en % (incluido)."
+        ),
+        bigquery.SchemaField(
+            "max_pct", "NUMERIC", mode="REQUIRED", description="Límite superior del rango, en % (incluido)."
+        ),
+        bigquery.SchemaField(
+            "notes",
+            "STRING",
+            mode="NULLABLE",
+            description="Cuándo se calibró el rango y en qué crisis habría sonado; escrito a mano, opcional.",
+        ),
     ],
     # reference_period queda como texto AAAA-MM (como lo escribe una persona); Dataform lo convierte a fecha.
     "release_calendar": [
-        bigquery.SchemaField("source_id", "STRING", mode="REQUIRED"),
-        bigquery.SchemaField("reference_period", "STRING", mode="REQUIRED"),
-        bigquery.SchemaField("release_date", "DATE", mode="REQUIRED"),
-        bigquery.SchemaField("notes", "STRING", mode="NULLABLE"),
+        bigquery.SchemaField(
+            "source_id",
+            "STRING",
+            mode="REQUIRED",
+            description="Fuente que publica (p. ej. bcentral_imacec); una fila por publicación.",
+        ),
+        bigquery.SchemaField(
+            "reference_period",
+            "STRING",
+            mode="REQUIRED",
+            description=(
+                "Mes al que corresponde la publicación, como texto AAAA-MM (staging lo convierte a fecha)."
+            ),
+        ),
+        bigquery.SchemaField(
+            "release_date",
+            "DATE",
+            mode="REQUIRED",
+            description="Fecha prevista de publicación según el calendario oficial.",
+        ),
+        bigquery.SchemaField(
+            "notes",
+            "STRING",
+            mode="NULLABLE",
+            description="Aclaraciones escritas a mano (p. ej. trimestre móvil JAS 2026); opcional.",
+        ),
     ],
 }
 

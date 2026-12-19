@@ -2,6 +2,14 @@ config {
   type: "table",
   schema: "marts",
   description: "Ficha de cada serie: nombre, unidad, frecuencia y si está desestacionalizada (el desfase lo da el calendario, 2.4). Origen: reference/series.csv.",
+  columns: {
+    series_id: "Identificador único de la serie (una fila por serie). Ej: imacec_mineria.",
+    source_id: "Identifica la descarga de la que viene la serie; varias series pueden compartirla. Ej: bcentral_imacec trae las 10 series del IMACEC.",
+    name: "Identifica en texto descriptivo el nombre de la serie. Ej: IMACEC desestacionalizado.",
+    unit: "Describe la unidad de la serie. Ej: pesos | índice 2018=100.",
+    frequency: "Frecuencia de los datos de la serie: daily (diaria) o monthly (mensual).",
+    seasonally_adjusted: "Adopta valor true si la serie se ajusta estacionalmente, como 'imacec_total_desest'."
+  },
   assertions: {
     uniqueKey: ["series_id"],
     nonNull: ["series_id", "source_id", "name", "unit", "frequency"]

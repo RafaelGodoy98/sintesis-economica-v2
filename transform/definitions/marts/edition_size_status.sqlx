@@ -1,0 +1,56 @@
+config {
+  type: "view",
+  schema: "marts",
+  description: "Aviso por serie: compara las filas de la descarga más reciente con las de la anterior. Informa, no detiene la corrida.",
+  columns: {
+    series_id: "Serie (ver marts.dim_series).",
+    ingest_date: "Fecha en que se descargó el archivo más reciente de la serie (su edición vigente, la que usa stg).",
+    row_count: "Filas de la descarga más reciente.",
+    previous_row_count: "Filas de la descarga anterior. NULL si es la primera.",
+    status: "OK: igual o más filas que la anterior. ENCOGIDA: menos filas (revisar la fuente). PRIMERA_DESCARGA: no hay anterior con qué comparar."
+  }
+}
+
+-- 1. Filas de cada descarga de cada serie (una descarga = una ingest_date por serie;
+--    lo garantiza assert_one_edition_per_series_per_day).
+WITH download_rows AS (
+  SELECT
+    series_id,
+    ingest_date,
+    COUNT(*) AS row_count
+  FROM ${ref("observations")}
+  GROUP BY series_id, ingest_date
+),
+
+-- 2. Junto a cada descarga, las filas de la anterior de la misma serie. LAG es correcto aquí: se busca
+--    "la descarga anterior", sea cual sea su fecha (no un mes por su fecha, como en la 2.5).
+with_previous AS (
+  SELECT
+    series_id,
+    ingest_date,
+    row_count,
+    LAG(row_count) OVER (PARTITION BY series_id ORDER BY ingest_date) AS previous_row_count,
+    MAX(ingest_date) OVER (PARTITION BY series_id) AS latest_ingest_date
+  FROM download_rows
+),
+
+-- 3. Solo la descarga más reciente de cada serie.
+latest AS (
+  SELECT *
+  FROM with_previous
+  WHERE ingest_date = latest_ingest_date
+)
+
+-- 4. La etiqueta. Con una sola descarga, previous_row_count es NULL y "row_count < NULL" da NULL:
+--    por eso PRIMERA_DESCARGA va en su propio WHEN y no cae en OK.
+SELECT
+  series_id,
+  ingest_date,
+  row_count,
+  previous_row_count,
+  CASE
+    WHEN row_count < previous_row_count THEN 'ENCOGIDA'
+    WHEN previous_row_count IS NULL THEN 'PRIMERA_DESCARGA'
+    ELSE 'OK'
+  END AS status
+FROM latest
