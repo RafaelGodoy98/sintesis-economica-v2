@@ -7,7 +7,7 @@ Plan completo: docs/plan.md. Decisiones: docs/adr/. Fuentes: docs/fuentes.md. Pl
 ## Forma de trabajo
 - Toda tarea no trivial empieza en plan mode. El plan aprobado se guarda en docs/plans/AAAA-MM-DD-<tarea>.md (máximo una página). Al cerrar se agrega "Resultado de la verificación" en no más de ~15 líneas (qué falló, cómo se resolvió, cifras); el detalle largo va en el PR.
 - Rafael valida y aprueba; no hacer merge, no correr `terraform apply`, no cambiar IAM sin que él lo pida.
-- Bindings IAM y la sección "Decisión" de los ADR los escribe Rafael. Claude puede revisarlos y explicarlos.
+- Bindings IAM y la sección "Decisión" de los ADR los escribe Rafael. Claude puede revisarlos y explicarlos y debe tenerlos en cuenta al planificar.
 - Al cerrar una tarea, listar explícitamente qué debe validar Rafael (diff, cifras, resultados).
 - Al cerrar una tarea, incluir "Oportunidades de delegación": qué pudo hacer un subagente/skill existente y qué patrón se repitió. Registrar en docs/delegacion.md; crear uno nuevo solo tras 2–3 repeticiones.
 - Explicar el porqué de cada decisión no obvia; Rafael está aprendiendo y debe poder defenderla.
