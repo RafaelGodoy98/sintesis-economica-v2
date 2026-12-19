@@ -37,6 +37,8 @@ Cierra la tarea actual siguiendo estos pasos en orden. No te saltes ninguno; si 
 - Guarda el diff de la rama en el scratchpad (`git diff main...HEAD > <scratchpad>/revision.diff`) y pásale esa ruta
   al subagente `revisor-convenciones`. Si el agente aún no aparece (uno recién creado puede tardar
   en detectarse, o requerir una sesión nueva), usa `Explore` con sus instrucciones (`.claude/agents/revisor-convenciones.md`).
+- Si el diff toca `infra/` o permisos IAM, pásale también la misma ruta a `revisor-iam` (en paralelo). Lo que
+  quede en su "No pude verificar" se le muestra a Rafael; no se resuelve en silencio.
 - Corrige lo que **bloquea** antes de subir. Lo que **sugiere**: corrígelo o explica por qué no.
 - El informe (veredicto y hallazgos) va en el PR, en la sección **Revisión de convenciones**.
 
