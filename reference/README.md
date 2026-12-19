@@ -44,3 +44,15 @@ solo en crisis reales.
 | `measure` | `var_12m` o `var_month` | Variación en 12 meses o respecto del período anterior | `var_12m` |
 | `min_pct`, `max_pct` | número, en % | Límites del rango (incluidos) | `-5`, `10` |
 | `notes` | texto (opcional) | Cuándo se calibró y cuándo habría sonado; sin comas, o entre comillas | `calibrado 2026-11: …` |
+
+## `validation_kpi.csv`: cifras publicadas para la validación cruzada (2.7)
+
+Una fila por **edición, serie y medida**. `assert_kpi_matches_validation` exige que `marts.mart_kpi_edition`
+reproduzca cada cifra cuando se corre con esa fecha de corte (`make simulate AS_OF=…`); con otras fechas no compara.
+
+| Columna | Formato | Qué va | Ejemplo |
+|---|---|---|---|
+| `as_of_date` | `AAAA-MM-DD` | Fecha de corte de la edición publicada | `2026-11-20` |
+| `series_id`, `measure` | como en `plausibility_ranges.csv` | La cifra | `imacec_total`, `var_12m` |
+| `expected_rounded` | número, 1 decimal, punto decimal | La cifra publicada, en % | `0.2` |
+| `source` | texto | Dónde se publicó; sin comas, o entre comillas | `V1 contenido_2026-11 (sep-2026)` |

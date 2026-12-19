@@ -1,10 +1,11 @@
 config {
   type: "view",
   schema: "marts",
-  description: "Series mensuales con su variación mensual y en 12 meses, calculadas desde el índice (V1 las copiaba ya publicadas). Sin redondear: el redondeo va solo donde se muestra (mart_kpi_edition). Toda la historia: la fecha de corte se aplica en mart_kpi_edition.",
+  description: "Series mensuales con su variación mensual y en 12 meses, calculadas desde el índice (V1 las copiaba ya publicadas). Cifras tal como se conocían a la fecha de corte: por serie, la última descarga hasta esa fecha (vintage, 2.7); hoy, la vigente. Sin redondear: el redondeo va solo donde se muestra (mart_kpi_edition).",
   columns: {
     series_id: "Serie (ver marts.dim_series).",
     period: "Primer día del mes.",
+    ingest_date: "Edición usada: la última descarga de la serie hasta la fecha de corte.",
     value: "Índice tal como lo publicó la fuente (BIGNUMERIC).",
     var_month_pct: "Variación respecto del mes anterior, en %. NULL si falta el mes anterior.",
     var_12m_pct: "Variación respecto del mismo mes del año anterior, en %. NULL si falta ese mes."
@@ -15,20 +16,35 @@ config {
   }
 }
 
--- 1. Solo las series mensuales, según su ficha.
-WITH monthly AS (
-  SELECT o.series_id, o.period, o.value
-  FROM ${ref("stg_bcentral__observations")} AS o
-  INNER JOIN ${ref("dim_series")} AS d USING (series_id)
+-- 1. Por serie, la última edición conocida a la fecha de corte (vintage): una fecha pasada reproduce lo que se
+--    sabía ese día, aunque después el Banco Central haya revisado las cifras.
+WITH vintage AS (
+  SELECT
+    e.series_id,
+    MAX(e.ingest_date) AS ingest_date
+  FROM ${ref("stg_bcentral__observation_editions")} AS e
+  WHERE e.ingest_date <= ${dates.asOfDate()}
+  GROUP BY e.series_id
+),
+
+-- 2. Solo las series mensuales, según su ficha, en esa edición.
+monthly AS (
+  SELECT e.series_id, e.period, e.value, e.ingest_date
+  FROM ${ref("stg_bcentral__observation_editions")} AS e
+  INNER JOIN vintage AS v
+    ON v.series_id = e.series_id
+    AND v.ingest_date = e.ingest_date
+  INNER JOIN ${ref("dim_series")} AS d ON d.series_id = e.series_id
   WHERE d.frequency = 'monthly'
 )
 
--- 2. El mes anterior y el de hace 12 meses se buscan por fecha (join), no contando filas hacia atrás (LAG):
+-- 3. El mes anterior y el de hace 12 meses se buscan por fecha (join), no contando filas hacia atrás (LAG):
 --    si faltara un mes, LAG(value, 12) tomaría en silencio el mes equivocado; el join deja NULL.
 SELECT
   m.series_id,
   m.period,
   m.value,
+  m.ingest_date,
   100 * (m.value / prev_month.value - 1) AS var_month_pct,
   100 * (m.value / prev_year.value - 1) AS var_12m_pct
 FROM monthly AS m
